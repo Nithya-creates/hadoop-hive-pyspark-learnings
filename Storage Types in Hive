@@ -1,0 +1,97 @@
+1. Two Main Storage Types in Hive
+A. Row-based formats
+
+These store records row by row — like how data is written in a CSV file.
+
+Examples:
+
+TEXTFILE
+CSV
+JSON
+
+🧩 Structure (row-based):
+
+Row 1: 101, Rajini, Chennai
+Row 2: 102, Nithya, Madurai
+Row 3: 103, Vijay, Coimbatore
+
+
+📊 Best for:
+
+OLTP (transactional, small reads/writes)
+
+Appending new rows quickly
+
+Simple SELECT or INSERT operations
+
+Human-readable debugging
+
+**Drawbacks:**
+
+Slow for analytics (reads all columns even if you need one)
+
+Large storage size
+
+No compression or indexing
+
+B. Columnar formats
+
+These store each column together instead of rows — ideal for analytics.
+
+Examples:
+
+ORC (Optimized Row Columnar)
+PARQUET
+AVRO (hybrid, can do both row & column)
+
+🧩 Structure (column-based):
+
+Column 1: 101, 102, 103
+Column 2: Rajini, Nithya, Vijay
+Column 3: Chennai, Madurai, Coimbatore
+
+
+📊 Best for:
+
+Analytical queries (read only a few columns but many rows)
+
+Aggregations like SUM, COUNT, AVG
+
+Big data (faster reads, smaller size)
+
+✅ Advantages:
+
+High compression (ORC compresses up to 70%)
+
+Predicate pushdown (reads only necessary data)
+
+Indexes and metadata stored internally
+
+Supports ACID transactions in Hive
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+⚙️ 2. Why ORC for ACID Tables?
+
+Hive’s ACID (Atomicity, Consistency, Isolation, Durability) transactions — i.e., the ability to INSERT, UPDATE, and DELETE — require certain features that only ORC supports.
+
+💡 Reason:
+
+ORC stores additional metadata (like row IDs, delta files) that help track changes safely.
+
+It supports transaction logs and compaction, which are required for ACID.
+
+So when you create a table with transactions enabled:
+
+CREATE TABLE emp_txn (
+  id INT,
+  name STRING,
+  dept STRING
+)
+CLUSTERED BY (id) INTO 2 BUCKETS
+STORED AS ORC
+TBLPROPERTIES ('transactional'='true');
+
+
+If you use TEXTFILE or PARQUET, Hive will throw:
+
+"Only ORC format supports transactional tables."
